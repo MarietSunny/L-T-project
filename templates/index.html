@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Segment Finder</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+<h1>Customer Segment Finder</h1>
+<p class="lead">Enter a customer's details to see which of four segments they belong to. The segments come from a K-Means model trained on {{ '{:,}'.format(summary.total) }} grocery customers.</p>
+<div class="grid">
+<section>
+<h2>Customer details</h2>
+<form id="form" novalidate>
+<div class="field"><div class="row"><label for="income">Yearly income</label><input id="income" type="number" min="0" max="170000" step="1" value="52000"></div><input id="income-slider" type="range" min="0" max="170000" step="500" value="52000" aria-label="Yearly income slider"></div>
+<div class="field"><div class="row"><label for="spend">Total spend in two years</label><input id="spend" type="number" min="0" max="2600" step="1" value="400"></div><input id="spend-slider" type="range" min="0" max="2600" step="10" value="400" aria-label="Total spend slider"></div>
+<div class="field"><div class="row"><label for="purchases">Number of purchases</label><input id="purchases" type="number" min="0" max="35" step="1" value="12"></div><input id="purchases-slider" type="range" min="0" max="35" step="1" value="12" aria-label="Number of purchases slider"></div>
+<button type="submit">Find segment</button>
+<p class="error" id="error" role="alert" hidden></p>
+</form>
+</section>
+<section class="result" aria-live="polite">
+<h2>Predicted segment</h2>
+<div class="name" id="name"></div>
+<p id="about"></p>
+<dl><dt>Marketing goal</dt><dd id="goal"></dd><dt>Suggested action</dt><dd id="action"></dd></dl>
+</section>
+</div>
+<section style="margin-bottom:20px">
+<h2>Where this customer sits: total spend (vertical) by yearly income (horizontal)</h2>
+<canvas id="plot" role="img" aria-label="Scatter plot of income against total spend, coloured by segment, with the entered customer marked"></canvas>
+<div class="key">{% for s in summary.segments %}<span><span class="dot c{{ loop.index0 }}"></span>{{ s.name }}</span>{% endfor %}<span><b>✕</b> This customer</span></div>
+</section>
+<section>
+<h2>Segment averages</h2>
+<div class="scroll"><table><thead><tr><th>Segment</th><th>Customers</th><th>Income</th><th>Spend</th><th>Purchases</th><th>Share of spend</th><th>Accepted last campaign</th></tr></thead><tbody id="rows">
+{% for s in summary.segments %}<tr data-segment="{{ s.name }}"><td><span class="dot c{{ loop.index0 }}"></span>{{ s.name }}</td><td>{{ s.customers }}</td><td>{{ '{:,}'.format(s.avg_income) }}</td><td>{{ '{:,}'.format(s.avg_spend) }}</td><td>{{ s.avg_purchases }}</td><td>{{ s.spend_share }}%</td><td>{{ s.campaign_response }}%</td></tr>
+{% endfor %}</tbody></table></div>
+</section>
+<footer>Student project: ML Algorithms and Model Building, Project 3. Data: <a href="https://github.com/nailson/ifood-data-business-analyst-test">iFood data analyst test</a>. The chart shows a random sample of 700 customers. Number of purchases also affects the segment but is not drawn.</footer>
+</main>
+<script>const POINTS = {{ summary.points | tojson }};</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
