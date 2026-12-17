@@ -34,10 +34,34 @@ async function findSegment() {
 function showResult(r) {
   document.documentElement.style.setProperty("--seg", COLORS[r.segment]);
   $("name").textContent = r.segment;
+  $("cluster-pill").textContent = `Cluster ${r.cluster}`;
   $("about").textContent = `${r.customer_share}% of customers are in this segment, and they account for ${r.spend_share}% of spending.`;
+  $("distance").textContent = `${r.distance.toFixed(3)} (assigned to Cluster ${r.cluster})`;
   $("goal").textContent = r.goal;
   $("action").textContent = r.action;
   document.querySelectorAll("#rows tr").forEach(row => row.classList.toggle("on", row.dataset.segment === r.segment));
+  renderClusterEval(r.clusters || []);
+}
+
+function renderClusterEval(clusters) {
+  const tbody = $("cluster-eval");
+  if (!tbody) return;
+  const maxDist = Math.max(...clusters.map(c => c.distance), 1);
+  const segOrder = Object.keys(COLORS);
+  tbody.innerHTML = clusters.map(c => {
+    const colorIdx = segOrder.indexOf(c.name);
+    const pct = Math.max(8, Math.round((1 - c.distance / (maxDist * 1.15)) * 100));
+    const badge = c.assigned ? `<span class="assigned-tag">Assigned</span>` : "";
+    return `<tr class="${c.assigned ? "on" : ""}">` +
+      `<td>Cluster ${c.cluster} ${badge}</td>` +
+      `<td><span class="dot c${colorIdx}"></span>${c.name}</td>` +
+      `<td>${c.distance.toFixed(3)}</td>` +
+      `<td><div class="bar-track" aria-hidden="true"><div class="bar-fill c${colorIdx}" style="width:${pct}%"></div></div></td>` +
+      `<td>${c.avg_income.toLocaleString("en-US")}</td>` +
+      `<td>${c.avg_spend.toLocaleString("en-US")}</td>` +
+      `<td>${c.avg_purchases}</td>` +
+      `</tr>`;
+  }).join("");
 }
 
 function drawChart() {

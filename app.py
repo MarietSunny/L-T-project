@@ -56,12 +56,38 @@ def predict():
         values.append(value)
 
     customer = pd.DataFrame([values], columns=FEATURES)
-    cluster = int(model["kmeans"].predict(model["scaler"].transform(customer))[0])
+    scaled = model["scaler"].transform(customer)
+    cluster = int(model["kmeans"].predict(scaled)[0])
+    distances = model["kmeans"].transform(scaled)[0]
     name = model["names"][cluster]
     details = next(s for s in summary["segments"] if s["name"] == name)
     goal, action = ADVICE[name]
-    return jsonify(segment=name, goal=goal, action=action,
-                   customer_share=details["customer_share"], spend_share=details["spend_share"])
+    name_to_cluster = {seg_name: cid for cid, seg_name in model["names"].items()}
+    clusters = sorted(
+        [
+            {
+                "cluster": int(name_to_cluster[s["name"]]),
+                "name": s["name"],
+                "distance": round(float(distances[name_to_cluster[s["name"]]]), 3),
+                "avg_income": s["avg_income"],
+                "avg_spend": s["avg_spend"],
+                "avg_purchases": s["avg_purchases"],
+                "assigned": name_to_cluster[s["name"]] == cluster,
+            }
+            for s in summary["segments"]
+        ],
+        key=lambda item: item["distance"],
+    )
+    return jsonify(
+        cluster=cluster,
+        segment=name,
+        distance=round(float(distances[cluster]), 3),
+        goal=goal,
+        action=action,
+        customer_share=details["customer_share"],
+        spend_share=details["spend_share"],
+        clusters=clusters,
+    )
 
 
 if __name__ == "__main__":

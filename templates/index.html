@@ -23,11 +23,16 @@
 </section>
 <section class="result" aria-live="polite">
 <h2>Predicted segment</h2>
-<div class="name" id="name"></div>
+<div class="seg-head"><div class="name" id="name"></div><span class="cluster-pill" id="cluster-pill"></span></div>
 <p id="about"></p>
-<dl><dt>Marketing goal</dt><dd id="goal"></dd><dt>Suggested action</dt><dd id="action"></dd></dl>
+<dl><dt>Centroid distance</dt><dd id="distance"></dd><dt>Marketing goal</dt><dd id="goal"></dd><dt>Suggested action</dt><dd id="action"></dd></dl>
 </section>
 </div>
+<section style="margin-bottom:20px">
+<h2>Cluster evaluation for this instance</h2>
+<p class="sub">Standardized distance from the entered customer to each K-Means cluster centroid. The closest cluster is assigned.</p>
+<div class="scroll"><table><thead><tr><th>Cluster</th><th>Segment</th><th>Distance</th><th>Closeness</th><th>Avg income</th><th>Avg spend</th><th>Avg purchases</th></tr></thead><tbody id="cluster-eval"></tbody></table></div>
+</section>
 <section style="margin-bottom:20px">
 <h2>Where this customer sits: total spend (vertical) by yearly income (horizontal)</h2>
 <canvas id="plot" role="img" aria-label="Scatter plot of income against total spend, coloured by segment, with the entered customer marked"></canvas>

@@ -33,3 +33,10 @@ button{font:inherit;font-weight:600;width:100%;padding:11px;border:0;border-radi
 button:hover{background:#3a3a46}
 .error{color:#b3261e;font-weight:600;margin-top:12px}
 .c0{background:#4a3aa7}.c1{background:#eb6834}.c2{background:#1baf7a}.c3{background:#2a78d6}
+.seg-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.seg-head .name{margin-bottom:0}
+.cluster-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.85rem;font-weight:700;background:var(--seg);color:#fff}
+.sub{color:var(--mute);font-size:.93rem;margin:-6px 0 14px}
+.assigned-tag{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:.75rem;font-weight:700;background:var(--seg);color:#fff;vertical-align:middle}
+.bar-track{width:110px;height:8px;background:#ececf2;border-radius:999px;overflow:hidden;margin-left:auto}
+.bar-fill{height:100%;border-radius:999px}
